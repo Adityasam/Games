@@ -1,0 +1,163 @@
+/* Shared chrome and the results card live in shared/static/css/game.css. */
+
+.logo {
+  position: relative;
+  width: 26px;
+  height: 26px;
+}
+
+.logo::before, .logo::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.logo::before { right: 0; top: 0; background: rgba(34, 34, 59, .35); }
+.logo::after { left: 0; bottom: 0; background: #8f7cf7; border: 2px solid var(--ink); }
+
+/* Playing view fills the screen height: stage flexes, controls stay on screen. */
+.sm-play {
+  height: calc(100vh - 92px);
+  height: calc(100svh - 92px);
+  min-height: 460px;
+  max-height: 860px;
+}
+
+.sm-stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 200px;
+  width: 100%;
+  border-radius: var(--radius);
+  border: 2px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+  overflow: hidden;
+  background: var(--bg);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.sm-stage:active { cursor: grabbing; }
+
+.sm-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sm-msg {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  font-weight: 700;
+  line-height: 1.4;
+  background: var(--card);
+}
+
+.sm-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-top: 14px;
+}
+
+.sm-fine { display: flex; gap: 6px; }
+
+.sm-nudge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  font-size: .95rem;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.sm-nudge:active { background: var(--line); }
+
+.sm-lock { flex: 1; max-width: 160px; }
+
+.sm-verdict {
+  width: 100%;
+  margin-top: 12px;
+  text-align: center;
+  animation: pop .3s cubic-bezier(.2, 1.4, .4, 1);
+}
+
+.sm-result { margin: 0 0 6px; font-size: 1.25rem; }
+
+.sm-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+.sm-legend b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.sw {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.sw.both { background: var(--sm-both); }
+.sw.missing { background: var(--sm-missing); }
+.sw.extra { background: var(--sm-extra); }
+
+.sm-dev { margin-top: 8px; font-size: .8rem; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-verdict { animation: none; }
+}
+
+.sm-timer {
+  min-width: 3.2em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.sm-timer.running { color: var(--ink); }
+
+/* Covers the scene until Start, so nobody plans the move off the clock. */
+.sm-ready {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  background: var(--card);
+}
+
+.sm-ready-text { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.25; }
+.sm-ready-text small { display: block; margin-top: 6px; font-size: .95rem; font-weight: 600; color: var(--muted); }
+
+.sm-controls.waiting { visibility: hidden; }
+
+.sm-breakdown { display: block; font-size: .9rem; color: var(--muted); }

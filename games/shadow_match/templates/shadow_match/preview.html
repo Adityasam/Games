@@ -1,0 +1,25 @@
+{% extends "shared/base.html" %}
+{% block title %}Shadow Match · puzzle preview (dev){% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('shadow_match.static', filename='preview.css') }}">
+<script type="module" src="{{ url_for('shadow_match.static', filename='preview.js') }}"></script>
+{% endblock %}
+{% block body %}
+<main class="pv" data-pool-url="{{ url_for('shadow_match.dev_pool') }}"
+      data-exclude-url="{{ url_for('shadow_match.dev_exclude') }}"
+      data-play-url="{{ url_for('shadow_match.index') }}">
+  <header class="pv-head">
+    <h1>Shadow Match pool <small>dev only</small></h1>
+    <p>Red outline: target shadow. Grey: start shadow. Tick <b>Exclude</b> to drop a puzzle from the daily and practice rotation (saved to <code>data/excluded.json</code>).
+       Excluding reshuffles the schedule, so do it before launch.</p>
+    <div class="pv-filters">
+      {% for d in difficulties %}
+      <label><input type="radio" name="difficulty" value="{{ d }}" {% if loop.first %}checked{% endif %}> {{ d|capitalize }}</label>
+      {% endfor %}
+      <label><input type="checkbox" id="only-excluded"> Only excluded</label>
+      <span id="pv-count"></span>
+    </div>
+  </header>
+  <div id="pv-grid" class="pv-grid"></div>
+</main>
+{% endblock %}

@@ -1,0 +1,65 @@
+/* Shared chrome and the results card live in shared/static/css/game.css. */
+:root {
+  --shape: #ffd166;
+  --side-a: #ff6b6b;
+  --side-b: #2ec4a0;
+}
+
+.logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: linear-gradient(115deg, var(--side-a) 0 50%, var(--side-b) 50% 100%);
+  transform: rotate(-8deg);
+}
+
+.stage {
+  width: min(100%, 520px, 62vh);
+  width: min(100%, 520px, max(260px, 100svh - 300px));
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle, var(--line) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
+    var(--card);
+  border: 2px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+  overflow: hidden;
+}
+
+#board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+
+.verdict {
+  margin-top: 18px;
+  text-align: center;
+  animation: pop .3s cubic-bezier(.2, 1.4, .4, 1);
+}
+
+.split {
+  font-size: 2.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+}
+
+.split .slash { color: var(--muted); margin: 0 .25em; font-weight: 400; }
+.side-a { color: var(--side-a); }
+.side-b { color: var(--side-b); }
+
+.round-score { margin: 4px 0 14px; font-size: 1.1rem; }
+#quip { color: var(--muted); }
+
+.rounds .r-split { font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict { animation: none; }
+}

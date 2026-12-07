@@ -1,0 +1,65 @@
+{% extends "shared/base.html" %}
+{% from "shared/results.html" import results_card %}
+{% from "shared/nav.html" import home_button %}
+{% block title %}Shadow Match{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('shared.static', filename='css/game.css') }}">
+<link rel="stylesheet" href="{{ url_for('shadow_match.static', filename='style.css') }}">
+<link rel="modulepreload" href="{{ url_for('shadow_match.static', filename='vendor/three.min.js') }}">
+<script type="module" src="{{ url_for('shadow_match.static', filename='game.js') }}"></script>
+{% endblock %}
+{% block body %}
+<div class="app"
+     data-puzzle-url="{{ url_for('shadow_match.puzzle_today') }}"
+     data-practice-url="{{ url_for('shadow_match.practice') }}"
+     data-share-url="{{ url_for('shadow_match.index', _external=True) }}">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      {{ home_button() }}
+      <span class="brand"><span class="logo" aria-hidden="true"></span>Shadow Match</span>
+    </div>
+    <button id="mode-btn" class="pill" type="button" disabled>Practice</button>
+  </header>
+
+  <main id="play" class="play sm-play">
+    <div class="meta">
+      <span id="round-label">Loading…</span>
+      <span id="tag" class="tag" hidden></span>
+      <span id="timer" class="sm-timer" aria-label="Time on this round">0:00</span>
+    </div>
+    <p id="hint" class="hint">Fill the outline with the shadow. Be quick!</p>
+
+    <div id="stage" class="sm-stage" aria-label="3D blocks and their shadow. Drag to turn; arrow keys work too.">
+      <p id="gl-msg" class="sm-msg" role="alert" hidden></p>
+      <div id="ready" class="sm-ready" hidden>
+        <p id="ready-text" class="sm-ready-text"></p>
+        <button id="start-btn" class="btn btn-primary" type="button">Start</button>
+      </div>
+    </div>
+
+    <div id="controls" class="sm-controls">
+      <div class="sm-fine" role="group" aria-label="Fine adjust, 1 degree per tap">
+        <button class="sm-nudge" type="button" data-turn="-1,0" aria-label="Turn left">◀</button>
+        <button class="sm-nudge" type="button" data-turn="1,0" aria-label="Turn right">▶</button>
+        <button class="sm-nudge" type="button" data-turn="0,-1" aria-label="Tilt back">▲</button>
+        <button class="sm-nudge" type="button" data-turn="0,1" aria-label="Tilt forward">▼</button>
+      </div>
+      <button id="lock-btn" class="btn btn-primary sm-lock" type="button">Lock</button>
+    </div>
+
+    <section id="verdict" class="sm-verdict" hidden aria-live="polite">
+      <p class="sm-result"><b id="round-score"></b> <span id="breakdown" class="sm-breakdown"></span></p>
+      <ul class="sm-legend">
+        <li><i class="sw both"></i>Overlap <b id="leg-both"></b></li>
+        <li><i class="sw missing"></i>Missing <b id="leg-missing"></b></li>
+        <li><i class="sw extra"></i>Extra <b id="leg-extra"></b></li>
+      </ul>
+      <button id="next-btn" class="btn btn-primary" type="button">Next round</button>
+    </section>
+    {% if dev %}<a class="sm-dev" href="{{ url_for('shadow_match.dev_preview') }}">Dev: puzzle preview</a>{% endif %}
+  </main>
+
+  {{ results_card() }}
+</div>
+{% endblock %}

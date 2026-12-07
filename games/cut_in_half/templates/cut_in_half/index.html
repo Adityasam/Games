@@ -1,0 +1,42 @@
+{% extends "shared/base.html" %}
+{% from "shared/results.html" import results_card %}
+{% from "shared/nav.html" import home_button %}
+{% block title %}Cut It in Half{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('shared.static', filename='css/game.css') }}">
+<link rel="stylesheet" href="{{ url_for('cut_in_half.static', filename='style.css') }}">
+<script type="module" src="{{ url_for('cut_in_half.static', filename='game.js') }}"></script>
+{% endblock %}
+{% block body %}
+<div class="app"
+     data-puzzle-url="{{ url_for('cut_in_half.puzzle_today') }}"
+     data-practice-url="{{ url_for('cut_in_half.practice') }}"
+     data-share-url="{{ url_for('cut_in_half.index', _external=True) }}">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      {{ home_button() }}
+      <span class="brand"><span class="logo" aria-hidden="true"></span>Cut It in Half</span>
+    </div>
+    <button id="mode-btn" class="pill" type="button" disabled>Practice</button>
+  </header>
+
+  <main id="play" class="play">
+    <div class="meta">
+      <span id="round-label">Loading…</span>
+      <span id="tag" class="tag" hidden></span>
+    </div>
+    <p id="hint" class="hint">Drag a line to split the shape 50/50.</p>
+    <div id="stage" class="stage">
+      <canvas id="board" role="img" aria-label="Shape to cut in half"></canvas>
+    </div>
+    <section id="verdict" class="verdict" hidden aria-live="polite">
+      <div class="split"><span id="split-a" class="side-a"></span><span class="slash">/</span><span id="split-b" class="side-b"></span></div>
+      <p class="round-score"><b id="round-score"></b> <span id="quip"></span></p>
+      <button id="next-btn" class="btn btn-primary" type="button">Next round</button>
+    </section>
+  </main>
+
+  {{ results_card() }}
+</div>
+{% endblock %}

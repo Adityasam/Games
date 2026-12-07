@@ -1,0 +1,6 @@
+{# Back-to-home button for the top-left of every game page. #}
+{% macro home_button() %}
+<a class="home-btn" href="{{ url_for('hub') }}" aria-label="All games" title="All games">
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</a>
+{% endmacro %}

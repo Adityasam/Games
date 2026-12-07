@@ -1,0 +1,16 @@
+{# Results card shared by all daily games. Filled in by shared/static/js/results.js. #}
+{% macro results_card(max=100) %}
+  <section id="results" class="results" hidden aria-live="polite">
+    <p id="res-title" class="eyebrow"></p>
+    <div class="big-score"><span id="res-score">0</span><small>/{{ max }}</small></div>
+    <ol id="res-rounds" class="rounds"></ol>
+    <div class="stats">
+      <div><b id="res-streak">0</b><span>streak</span></div>
+      <div><b id="res-best">0</b><span>best</span></div>
+    </div>
+    <p id="next-line" class="next-line">Next puzzle in <b id="countdown">--:--:--</b></p>
+    <button id="share-btn" class="btn btn-primary" type="button">Share</button>
+    <p id="share-status" class="share-status" aria-live="polite"></p>
+    <button id="practice-btn" class="btn btn-ghost" type="button">Practice</button>
+  </section>
+{% endmacro %}

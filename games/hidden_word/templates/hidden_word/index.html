@@ -1,0 +1,204 @@
+{% extends "shared/base.html" %}
+{% from "shared/results.html" import results_card %}
+{% from "shared/nav.html" import home_button %}
+{% block title %}Hidden Word{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('shared.static', filename='css/game.css') }}">
+<link rel="stylesheet" href="{{ url_for('hidden_word.static', filename='style.css') }}">
+<script>
+  // High-contrast colours before first paint.
+  try {
+    const s = JSON.parse(localStorage.getItem('dailygames:hidden-word:settings') || '{}');
+    if (s.contrast) document.documentElement.classList.add('contrast');
+  } catch (e) {}
+</script>
+<script type="module" src="{{ url_for('hidden_word.static', filename='game.js') }}"></script>
+{% endblock %}
+{% block body %}
+<div class="app hw-app"
+     data-puzzle-url="{{ url_for('hidden_word.puzzle_today') }}"
+     data-api-url="{{ url_for('hidden_word.index') }}api"
+     data-share-url="{{ url_for('hidden_word.index', _external=True) }}"
+     data-length="{{ length }}" data-turns="{{ turns }}">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      {{ home_button() }}
+      <span class="brand"><span class="logo" aria-hidden="true"><i class="c"></i><i class="p"></i><i></i></span>Hidden Word</span>
+    </div>
+    <button id="mode-btn" class="pill" type="button" disabled>Practice</button>
+  </header>
+
+  <div class="meta hw-meta">
+    <span id="round-label">Loading…</span>
+    <span class="hw-tools">
+      <button class="icon-btn" id="btn-help" type="button" aria-label="How to play" title="How to play">
+        <svg viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-new" type="button" aria-label="New word" title="New word" hidden>
+        <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-mp" type="button" aria-label="Versus" title="Versus: race your friends">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-settings" type="button" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      </button>
+    </span>
+  </div>
+
+  <div class="mp-bar" id="mp-bar" hidden>
+    <div class="mp-bar-top">
+      <span class="mp-tag">Versus · <b id="mp-bar-code"></b></span>
+      <span class="mp-word" id="mp-bar-word"></span>
+      <span class="mp-clock" id="mp-clock"></span>
+      <button class="mp-link" id="mp-bar-open" type="button">Lobby</button>
+      <button class="mp-link" id="mp-bar-leave" type="button">Leave</button>
+    </div>
+    <div class="mp-chips" id="mp-chips"></div>
+  </div>
+  <div class="mp-countdown" id="mp-countdown" hidden><span></span></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <main class="board-wrap">
+    <div class="board" id="board" style="--cols: {{ length }}" aria-label="Guesses">
+      {% for r in range(turns) %}
+      <div class="row" data-row="{{ r }}">
+        {% for c in range(length) %}<div class="tile" data-state="empty"></div>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </main>
+
+  <div class="keyboard" id="keyboard" aria-label="Keyboard">
+    {% for row in ['qwertyuiop', 'asdfghjkl', '+zxcvbnm-'] %}
+    <div class="kb-row">
+      {% if loop.index == 2 %}<div class="kb-spacer"></div>{% endif %}
+      {% for k in row %}
+        {% if k == '+' %}<button class="key wide" type="button" data-key="enter">Enter</button>
+        {% elif k == '-' %}<button class="key wide" type="button" data-key="backspace" aria-label="Backspace"><svg viewBox="0 0 24 24"><path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H7.07L2.4 12l4.66-7H22v14zm-11.59-2L14 13.41 17.59 17 19 15.59 15.41 12 19 8.41 17.59 7 14 10.59 10.41 7 9 8.41 12.59 12 9 15.59z"/></svg></button>
+        {% else %}<button class="key" type="button" data-key="{{ k }}">{{ k }}</button>{% endif %}
+      {% endfor %}
+      {% if loop.index == 2 %}<div class="kb-spacer"></div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Practice: shown when a practice word is over -->
+  <section id="practice-end" class="results hw-end" hidden aria-live="polite">
+    <p id="pe-title" class="eyebrow"></p>
+    <div class="hw-answer" id="pe-answer"></div>
+    <div class="stats">
+      <div><b id="pe-played">0</b><span>played</span></div>
+      <div><b id="pe-win">0</b><span>win %</span></div>
+      <div><b id="pe-streak">0</b><span>streak</span></div>
+      <div><b id="pe-max">0</b><span>best</span></div>
+    </div>
+    <div class="dist" id="pe-dist"></div>
+    <button id="pe-again" class="btn btn-primary" type="button">New word</button>
+  </section>
+
+  {{ results_card() }}
+</div>
+
+<!-- How to play -->
+<dialog tabindex="-1" class="modal" id="modal-help" aria-labelledby="help-title">
+  <button class="close" type="button" aria-label="Close">&times;</button>
+  <h2 id="help-title">How to play</h2>
+  <p class="lead">Find the hidden five-letter word in six tries.</p>
+  <ul class="rules">
+    <li>Every guess must be a real five-letter word.</li>
+    <li>After each guess the tiles change colour to show how close you got.</li>
+  </ul>
+  <div class="example">
+    <div class="row mini"><div class="tile" data-state="correct">b</div><div class="tile" data-state="tbd">r</div><div class="tile" data-state="tbd">i</div><div class="tile" data-state="tbd">c</div><div class="tile" data-state="tbd">k</div></div>
+    <p><strong>B</strong> is in the word, in that exact spot.</p>
+  </div>
+  <div class="example">
+    <div class="row mini"><div class="tile" data-state="tbd">s</div><div class="tile" data-state="tbd">t</div><div class="tile" data-state="present">o</div><div class="tile" data-state="tbd">n</div><div class="tile" data-state="tbd">e</div></div>
+    <p><strong>O</strong> is in the word, but somewhere else.</p>
+  </div>
+  <div class="example">
+    <div class="row mini"><div class="tile" data-state="tbd">m</div><div class="tile" data-state="tbd">i</div><div class="tile" data-state="tbd">n</div><div class="tile" data-state="absent">t</div><div class="tile" data-state="tbd">y</div></div>
+    <p><strong>T</strong> is not in the word at all.</p>
+  </div>
+  <hr>
+  <p><b>Daily:</b> one word a day, the same for everyone. Fewer guesses, more points: 100 for a first-try solve down to 35 on the sixth.</p>
+  <p><b>Practice:</b> as many words as you like. <b>Versus:</b> race friends on the same word.</p>
+</dialog>
+
+<!-- Settings -->
+<dialog tabindex="-1" class="modal" id="modal-settings" aria-labelledby="settings-title">
+  <button class="close" type="button" aria-label="Close">&times;</button>
+  <h2 id="settings-title">Settings</h2>
+  <div class="setting">
+    <div><div class="setting-name">Hard mode</div><div class="setting-desc">Letters you have found must be used in every later guess</div></div>
+    <button class="switch" role="switch" id="set-hard" type="button" aria-checked="false" aria-label="Hard mode"><span></span></button>
+  </div>
+  <div class="setting">
+    <div><div class="setting-name">High contrast</div><div class="setting-desc">Orange and blue tiles, for colour vision</div></div>
+    <button class="switch" role="switch" id="set-contrast" type="button" aria-checked="false" aria-label="High contrast"><span></span></button>
+  </div>
+</dialog>
+
+<!-- Versus: name + create / join -->
+<dialog tabindex="-1" class="modal" id="modal-mp" aria-labelledby="mp-title">
+  <button class="close" type="button" aria-label="Close">&times;</button>
+  <h2 id="mp-title">Versus</h2>
+  <p class="mp-intro">Race your friends on the same word.</p>
+  <label class="mp-field"><span>Your name</span><input id="mp-name" maxlength="20" autocomplete="nickname" placeholder="e.g. Asha"></label>
+  <div class="mp-split">
+    <section class="mp-box">
+      <h3>Create a game</h3>
+      <label class="mp-field"><span>Words in this session</span>
+        <select id="mp-rounds">{% for n in [1, 3, 5, 10] %}<option value="{{ n }}" {{ 'selected' if n == 3 }}>{{ n }} word{{ '' if n == 1 else 's' }}</option>{% endfor %}</select></label>
+      <button class="btn btn-primary" id="mp-create" type="button">Create game</button>
+    </section>
+    <section class="mp-box">
+      <h3>Join a game</h3>
+      <label class="mp-field"><span>Game code</span><input id="mp-code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7QX"></label>
+      <button class="btn btn-ghost" id="mp-join" type="button">Join game</button>
+    </section>
+  </div>
+  <p class="mp-error" id="mp-error" role="alert"></p>
+  <details class="mp-rules">
+    <summary>How the winner is decided</summary>
+    <ul>
+      <li>Everyone gets the <b>same word</b> and starts together once all players are <b>ready</b>.</li>
+      <li>When the first player solves it, everyone else has <b>2 more minutes</b>.</li>
+      <li><b>Solved:</b> each guess adds 1:00 to your time. Lowest total wins (e.g. 4 guesses in 1:30 = 5:30).</li>
+      <li><b>Not solved:</b> your best row scores 10 per green and 5 per orange letter. Solvers always rank above.</li>
+      <li>Each word gives 10 / 7 / 5 / 3 / 2 / 1 points by place. Most points after the last word wins.</li>
+    </ul>
+  </details>
+</dialog>
+
+<!-- Versus: lobby (players + ready check) -->
+<dialog tabindex="-1" class="modal" id="modal-lobby" aria-labelledby="lobby-title">
+  <button class="close" type="button" aria-label="Close">&times;</button>
+  <h2 id="lobby-title">Game lobby</h2>
+  <div class="lobby-code"><span>Game code</span><b id="lobby-code"></b>
+    <button class="btn btn-ghost" id="lobby-invite" type="button">Copy invite link</button></div>
+  <p class="mp-intro" id="lobby-info"></p>
+  <ul class="lobby-players" id="lobby-players"></ul>
+  <p class="mp-note" id="lobby-note"></p>
+  <div class="mp-actions">
+    <button class="btn btn-primary" id="lobby-ready" type="button">I'm ready</button>
+    <button class="btn btn-ghost" id="lobby-leave" type="button">Leave</button>
+  </div>
+</dialog>
+
+<!-- Versus: leaderboard after each word, and the final scoreboard -->
+<dialog tabindex="-1" class="modal mp-results" id="modal-round" aria-labelledby="round-title">
+  <button class="close" type="button" aria-label="Close">&times;</button>
+  <h2 id="round-title"></h2>
+  <div class="round-answer" id="round-answer"></div>
+  <div id="round-final"></div>
+  <h3 class="mp-sub" id="round-sub">This word</h3>
+  <ol class="round-list" id="round-list"></ol>
+  <h3 class="mp-sub" id="standings-title">Session standings</h3>
+  <ol class="standings" id="standings"></ol>
+  <p class="mp-note" id="round-note"></p>
+  <div class="mp-actions" id="round-actions"></div>
+</dialog>
+{% endblock %}

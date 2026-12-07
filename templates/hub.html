@@ -1,0 +1,21 @@
+{% extends "shared/base.html" %}
+{% block head %}
+<script type="module" src="{{ url_for('shared.static', filename='js/hub.js') }}"></script>
+{% endblock %}
+{% block body %}
+<main class="hub">
+  <h1>Daily Games</h1>
+  <ul class="hub-list">
+    {% for game in games %}
+    <li>
+      <a href="{{ url_for(game.endpoint) }}"
+         data-game="{{ game.id }}" data-puzzle="{{ game.puzzle }}"
+         data-rounds="{{ game.rounds }}" data-max="{{ game.max }}">
+        <span class="hub-text"><strong>{{ game.name }}</strong><span>{{ game.blurb }}</span></span>
+        <span class="hub-status">Play</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</main>
+{% endblock %}

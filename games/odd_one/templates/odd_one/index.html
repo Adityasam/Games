@@ -1,0 +1,45 @@
+{% extends "shared/base.html" %}
+{% from "shared/results.html" import results_card %}
+{% from "shared/nav.html" import home_button %}
+{% block title %}Odd One{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('shared.static', filename='css/game.css') }}">
+<link rel="stylesheet" href="{{ url_for('odd_one.static', filename='style.css') }}">
+<script type="module" src="{{ url_for('odd_one.static', filename='game.js') }}"></script>
+{% endblock %}
+{% block body %}
+<div class="app"
+     data-puzzle-url="{{ url_for('odd_one.puzzle_today') }}"
+     data-practice-url="{{ url_for('odd_one.practice') }}"
+     data-share-url="{{ url_for('odd_one.index', _external=True) }}">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      {{ home_button() }}
+      <span class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Odd One</span>
+    </div>
+    <button id="mode-btn" class="pill" type="button" disabled>Practice</button>
+  </header>
+
+  <main id="play" class="play">
+    <div class="meta">
+      <span id="round-label">Loading…</span>
+      <span id="tag" class="tag" hidden></span>
+    </div>
+    <p id="hint" class="hint">Tap the one tile that's different.</p>
+    <div class="hud" aria-hidden="true">
+      <span><b id="timer">0.0s</b></span>
+      <span><b id="points">20</b> pts</span>
+    </div>
+    <div id="board" class="board">
+      <div id="grid" class="grid" role="group" aria-label="Tiles"></div>
+      <div id="overlay" class="overlay" aria-live="assertive">
+        <span id="overlay-text" class="overlay-text"></span>
+        <button id="start-btn" class="btn btn-primary" type="button" hidden>Start</button>
+      </div>
+    </div>
+  </main>
+
+  {{ results_card() }}
+</div>
+{% endblock %}

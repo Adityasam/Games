@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+games/hidden_word/data/
+.playwright-mcp/

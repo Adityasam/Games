@@ -1,0 +1,121 @@
+:root {
+  --bg: #fbf6ee;
+  --card: #ffffff;
+  --ink: #22223b;
+  --muted: #6b6b80;
+  --line: #e9e1d4;
+  --accent: #ff6b6b;
+  --accent-2: #2ec4a0;
+  --radius: 18px;
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { margin: 0; }
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+}
+
+button:focus-visible, a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
+  min-height: 48px;
+  padding: 0 1.4em;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+
+.btn:active { transform: translateY(2px); }
+
+.btn-primary {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 4px 0 #000;
+}
+
+.btn-primary:active { box-shadow: 0 2px 0 #000; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 .9em;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  font-weight: 700;
+  font-size: .9rem;
+}
+
+/* Hub page */
+.hub {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 48px 20px;
+}
+
+.hub h1 { font-size: 2rem; margin: 0 0 24px; }
+
+.hub-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+
+.hub-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  color: inherit;
+  text-decoration: none;
+}
+
+.hub-list strong { display: block; font-size: 1.2rem; }
+.hub-text span { color: var(--muted); }
+
+.hub-status {
+  flex: none;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hub-status.done { background: var(--accent-2); color: var(--ink); }

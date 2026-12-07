@@ -1,0 +1,56 @@
+{
+  "_doc": "Every threshold and difficulty value for Shadow Match. Read by Python (config.py), sent to the browser in the API payload, and read by the Node tests.",
+
+  "game_id": "shadow-match",
+  "epoch": "2026-12-07",
+
+  "raster": { "size": 256, "extent": 4.0 },
+  "scoring": { "floor": 0.50, "span": 0.48 },
+
+  "_timing_doc": "Round score = match points x time factor. The factor is 1 for the first `grace` seconds, then falls in a straight line to `min_factor` at `limit` seconds, and stays there.",
+  "timing": {
+    "min_factor": 0.5,
+    "easy":   { "grace": 10, "limit": 90 },
+    "medium": { "grace": 15, "limit": 120 },
+    "hard":   { "grace": 20, "limit": 150 }
+  },
+
+  "difficulties": {
+    "easy":   { "cubes": [5, 6] },
+    "medium": { "cubes": [7, 9] },
+    "hard":   { "cubes": [10, 13] }
+  },
+  "box": 4,
+  "max_radius": 3.8,
+
+  "target_pitch": [-70, 70],
+  "start_pitch": [-60, 60],
+
+  "pool": {
+    "seed": "shadow-match-pool-v1",
+    "min_per_difficulty": 365,
+    "target_per_difficulty": 380,
+    "max_puzzles_per_shape": 4
+  },
+
+  "rejection": {
+    "start_overlap_max": 0.55,
+    "start_attempts": 60,
+    "variation_max_mean_overlap": 0.62,
+    "variation_rotations": [
+      [0, 0], [90, 0], [0, 90], [45, 30], [135, -30], [225, 45],
+      [315, -45], [30, 60], [200, -15], [110, 20], [260, 70], [170, 0]
+    ],
+    "near_duplicate_overlap": 0.85
+  },
+
+  "practice_exclude_days": 30,
+
+  "controls": {
+    "drag_degrees_per_px": 0.45,
+    "fine_step_degrees": 1,
+    "repeat_delay_ms": 350,
+    "repeat_interval_ms": 50,
+    "lock_animation_ms": 1100
+  }
+}

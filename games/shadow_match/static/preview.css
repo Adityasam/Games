@@ -1,0 +1,17 @@
+.pv { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
+.pv-head h1 { margin: 0 0 6px; }
+.pv-head h1 small { font-size: .9rem; color: var(--muted); font-weight: 600; }
+.pv-head p { margin: 0 0 12px; color: var(--muted); max-width: 70ch; }
+.pv-filters { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-bottom: 16px; font-weight: 600; }
+#pv-count { color: var(--muted); font-weight: 500; }
+.pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.pv-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px; border-radius: 14px; background: var(--card); border: 2px solid var(--line);
+}
+.pv-card canvas { background: #f1e7d8; border-radius: 8px; }
+.pv-card.is-excluded { opacity: .45; border-color: #d64545; }
+.pv-info { display: flex; flex-direction: column; align-items: center; font-size: .8rem; color: var(--muted); }
+.pv-info b { color: var(--ink); font-size: .9rem; }
+.pv-actions { display: flex; gap: 14px; font-size: .85rem; align-items: center; }
+.pv-actions a { color: var(--ink); font-weight: 700; }
