@@ -4,7 +4,8 @@
 {% endblock %}
 {% block body %}
 <main class="hub">
-  <h1>Daily Games</h1>
+  <h1><img class="hub-logo" src="{{ url_for('shared.static', filename='favicon.svg') }}" alt="" width="40" height="40">Desk Break</h1>
+  <p class="hub-tagline">Four quick daily puzzles for your break.</p>
   <ul class="hub-list">
     {% for game in games %}
     <li>
