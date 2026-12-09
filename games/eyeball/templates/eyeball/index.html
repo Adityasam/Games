@@ -27,14 +27,10 @@
     <p id="hint" class="hint">Drag to turn the arm. No protractor!</p>
 
     <div id="stage" class="eb-stage">
-      <canvas id="board" tabindex="0" role="slider" aria-label="Arm angle" aria-valuemin="0" aria-valuemax="180"></canvas>
+      <canvas id="board" role="img" aria-label="Two lines joined at the left. Drag to turn the upper one."></canvas>
     </div>
 
     <div id="controls" class="eb-controls">
-      <div class="eb-fine" role="group" aria-label="Fine adjust, 1 degree per tap">
-        <button class="eb-nudge" type="button" data-turn="1" aria-label="Open the angle 1 degree">↺</button>
-        <button class="eb-nudge" type="button" data-turn="-1" aria-label="Close the angle 1 degree">↻</button>
-      </div>
       <button id="submit-btn" class="btn btn-primary eb-submit" type="button">Submit</button>
     </div>
 

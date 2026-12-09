@@ -7,5 +7,5 @@
   "min_gap": 10,
   "start": { "min": 5, "max": 175, "min_offset": 35 },
   "scoring": { "points_per_degree": 4 },
-  "controls": { "fine_step": 1, "repeat_delay_ms": 350, "repeat_interval_ms": 50, "reveal_ms": 700 }
+  "controls": { "reveal_ms": 900 }
 }
