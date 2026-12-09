@@ -44,7 +44,7 @@ test('layout fits the arm at 90 and 180 degrees inside the canvas', () => {
     const { vx, vy, arm, base } = layout(w, h);
     assert.ok(vx - arm >= 0 && vy - arm >= 0, `${w}x${h}`);
     assert.ok(vx + base <= w && vy <= h);
-    assert.ok(base >= arm); // the flat arm is never the shorter one
+    assert.ok(base >= arm - 1e-9); // the flat arm is never the shorter one
   }
 });
 

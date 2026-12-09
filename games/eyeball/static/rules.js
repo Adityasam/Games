@@ -23,10 +23,10 @@ export function dailyScore(scores) {
 }
 
 // Figure placement for a w x h canvas: the arm must fit standing up (90°) and lying left (180°);
-// the base runs from the vertex to the right margin.
+// the base runs from the vertex to the right margin. Both arms are as long as the width allows.
 export function layout(w, h) {
   const m = Math.round(Math.min(w, h) * 0.08);
-  const arm = Math.min(h - 2 * m, (w - 2 * m) * 0.42);
+  const arm = Math.min(h - 2 * m, (w - 2 * m) / 2);
   const vx = m + arm;
   return { vx, vy: h - m, arm, base: w - m - vx };
 }

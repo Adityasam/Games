@@ -10,7 +10,7 @@ const TITLE = 'Eyeball';
 const HINT = 'Drag to turn the arm. No protractor!';
 const DEFAULT_CONFIG = {
   scoring: { points_per_degree: 4 },
-  controls: { fine_step: 1, repeat_delay_ms: 350, repeat_interval_ms: 50, reveal_ms: 700 },
+  controls: { reveal_ms: 900 },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -23,7 +23,8 @@ const color = (name) => css.getPropertyValue(name).trim();
 const COLORS = { ink: color('--ink'), target: color('--eb-target'), miss: color('--eb-miss'), arc: color('--eb-arc') };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// progress: { puzzle, date, rounds: [{ target, angle, error, score }], current: { index, angle } }
+// progress: { puzzle, date, rounds: [{ target, angle, error, score }] }
+// The arm's angle is never exposed or saved mid-round: drag only, no counting degrees.
 const state = {
   mode: 'daily',      // daily | practice
   puzzle: null,       // payload from /api/puzzle/today
@@ -34,6 +35,7 @@ const state = {
   phase: 'loading',   // loading | aim | anim | result | done
   result: null,       // { target, angle, error, score, t }
   dragId: null,
+  touched: false,     // first drag of the round ends the idle pulse
   practiceToken: 0,
 };
 const view = { w: 0, h: 0, fig: null };
@@ -57,15 +59,33 @@ function watchDpr() {
 }
 
 const RAD = Math.PI / 180;
+const TAU = Math.PI * 2;
 const tip = (angle, len) => [view.fig.vx + Math.cos(angle * RAD) * len, view.fig.vy - Math.sin(angle * RAD) * len];
+const BRAND = [color('--brand') || '#f0650f', color('--brand-2') || '#f5a00b'];
+const ease = (t) => 1 - (1 - t) ** 3;
 
-function line(from, to, { color = COLORS.ink, width = 5, dash = [], alpha = 1 } = {}) {
+// A thick rounded stroke, optionally with a gradient along it and a soft coloured glow.
+function arm(from, to, { stroke = COLORS.ink, width = 7, glow = null, dash = [] } = {}) {
   ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.strokeStyle = color;
+  if (glow) {
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = 14;
+  } else {
+    ctx.shadowColor = 'rgba(24, 23, 46, 0.18)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 2;
+  }
   ctx.lineWidth = width;
   ctx.lineCap = 'round';
   ctx.setLineDash(dash);
+  if (Array.isArray(stroke)) {
+    const g = ctx.createLinearGradient(...from, ...to);
+    g.addColorStop(0, stroke[0]);
+    g.addColorStop(1, stroke[1]);
+    ctx.strokeStyle = g;
+  } else {
+    ctx.strokeStyle = stroke;
+  }
   ctx.beginPath();
   ctx.moveTo(...from);
   ctx.lineTo(...to);
@@ -73,67 +93,161 @@ function line(from, to, { color = COLORS.ink, width = 5, dash = [], alpha = 1 } 
   ctx.restore();
 }
 
-// Filled wedge between two angles, around the vertex.
-function wedge(a0, a1, radius, fill, alpha = 1) {
+// Wedge between two angles around the vertex, fading outward, with an arc on its rim.
+function wedge(a0, a1, radius, rgb, { fill = 0.28, rim = 0.9, rimWidth = 2.5 } = {}) {
+  const { vx, vy } = view.fig;
   const lo = Math.min(a0, a1), hi = Math.max(a0, a1);
+  if (hi - lo < 0.05) return;
   ctx.save();
-  ctx.globalAlpha = alpha;
+  const g = ctx.createRadialGradient(vx, vy, 0, vx, vy, radius);
+  g.addColorStop(0, `rgba(${rgb}, ${fill})`);
+  g.addColorStop(1, `rgba(${rgb}, ${fill * 0.35})`);
   ctx.beginPath();
-  ctx.moveTo(view.fig.vx, view.fig.vy);
-  ctx.arc(view.fig.vx, view.fig.vy, radius, -hi * RAD, -lo * RAD);
+  ctx.moveTo(vx, vy);
+  ctx.arc(vx, vy, radius, -hi * RAD, -lo * RAD);
   ctx.closePath();
-  ctx.fillStyle = fill;
+  ctx.fillStyle = g;
   ctx.fill();
+  ctx.beginPath();
+  ctx.arc(vx, vy, radius, -hi * RAD, -lo * RAD);
+  ctx.strokeStyle = `rgba(${rgb}, ${rim})`;
+  ctx.lineWidth = rimWidth;
+  ctx.lineCap = 'round';
+  ctx.stroke();
   ctx.restore();
 }
 
-function dot([x, y], r, fill) {
+const hexRgb = (hex) => {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+};
+const RGB = { brand: hexRgb(BRAND[0]), target: hexRgb(COLORS.target), miss: hexRgb(COLORS.miss) };
+
+function circle([x, y], r, fill, { ring = null, ringWidth = 3, shadow = null } = {}) {
+  ctx.save();
+  if (shadow) { ctx.shadowColor = shadow; ctx.shadowBlur = 12; ctx.shadowOffsetY = 2; }
   ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.arc(x, y, r, 0, TAU);
   ctx.fillStyle = fill;
   ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = COLORS.ink;
-  ctx.stroke();
+  ctx.restore();
+  if (ring) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.lineWidth = ringWidth;
+    ctx.strokeStyle = ring;
+    ctx.stroke();
+  }
 }
 
-function draw() {
+// The grab handle: white knob, gradient ring, brand centre. Grows while held; pulses until first touch.
+function knob(at, now) {
+  const held = state.dragId != null;
+  const r = held ? 16 : 13;
+  if (!state.touched) {
+    const p = reduceMotion ? 0.5 : (now % 1600) / 1600;
+    ctx.save();
+    ctx.globalAlpha = 0.35 * (1 - p);
+    circle(at, r + 6 + 16 * p, BRAND[0]);
+    ctx.restore();
+  } else if (held) {
+    ctx.save();
+    ctx.globalAlpha = 0.18;
+    circle(at, r + 12, BRAND[0]);
+    ctx.restore();
+  }
+  const g = ctx.createLinearGradient(at[0] - r, at[1] - r, at[0] + r, at[1] + r);
+  g.addColorStop(0, BRAND[0]);
+  g.addColorStop(1, BRAND[1]);
+  circle(at, r, '#fff', { ring: g, ringWidth: 4, shadow: 'rgba(24, 23, 46, 0.25)' });
+  circle(at, 4.5, BRAND[0]);
+}
+
+function label(text, [x, y], rgb) {
+  ctx.save();
+  ctx.font = '800 13px ui-rounded, "Segoe UI Variable Display", system-ui, sans-serif';
+  const w = ctx.measureText(text).width + 14;
+  const bx = Math.min(view.w - w / 2 - 6, Math.max(w / 2 + 6, x));
+  const by = Math.min(view.h - 16, Math.max(16, y));
+  ctx.shadowColor = `rgba(${rgb}, 0.5)`;
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.roundRect(bx - w / 2, by - 11, w, 22, 11);
+  ctx.fillStyle = `rgb(${rgb})`;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, bx, by + 1);
+  ctx.restore();
+}
+
+function draw(now = performance.now()) {
   if (!view.fig) return;
-  const { vx, vy, arm, base } = view.fig;
+  const { vx, vy, arm: len, base } = view.fig;
   ctx.clearRect(0, 0, view.w, view.h);
   if (!state.round) return;
   const V = [vx, vy];
-  const aiming = state.phase === 'aim';
 
-  // The angle being made, shaded near the vertex (no numbers until it's locked).
-  wedge(0, state.angle, arm * 0.3, COLORS.arc);
-  line(V, [vx + base, vy]);
+  // Soft glow around the corner.
+  const glow = ctx.createRadialGradient(vx, vy, 0, vx, vy, len * 1.1);
+  glow.addColorStop(0, `rgba(${RGB.brand}, 0.10)`);
+  glow.addColorStop(1, `rgba(${RGB.brand}, 0)`);
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, view.w, view.h);
 
+  // The angle being made (no numbers until it's locked).
+  wedge(0, state.angle, len * 0.3, RGB.brand);
+
+  // Reveal: the target line sweeps from the player's arm to the answer, filling the gap in red.
+  let target = null;
   if (state.result) {
-    const { target, t } = state.result;
-    const ease = 1 - (1 - t) ** 3;
-    wedge(state.angle, target, arm * 0.92, COLORS.miss, 0.35 * ease);
-    line(V, tip(target, arm), { color: COLORS.target, width: 4, dash: [10, 8], alpha: ease });
+    const k = ease(state.result.t);
+    target = state.angle + (state.result.target - state.angle) * k;
+    wedge(state.angle, target, len * 0.94, RGB.miss, { fill: 0.34, rim: 0.9, rimWidth: 2.5 });
   }
 
-  const end = tip(state.angle, arm);
-  line(V, end);
-  dot(V, 6, COLORS.ink);
-  if (aiming) dot(end, 11, '#fff');
+  arm(V, [vx + base, vy]);
+  if (target != null) {
+    arm(V, tip(target, len), { stroke: COLORS.target, width: 5, glow: `rgba(${RGB.target}, 0.6)`, dash: [12, 9] });
+    circle(tip(target, len), 6, COLORS.target, { ring: '#fff', ringWidth: 2.5 });
+  }
+
+  const end = tip(state.angle, len);
+  arm(V, end, { stroke: BRAND, glow: `rgba(${RGB.brand}, 0.45)` });
+
+  // Pivot cap.
+  circle(V, 10, '#fff', { ring: COLORS.ink, ringWidth: 3, shadow: 'rgba(24, 23, 46, 0.2)' });
+  circle(V, 3.5, COLORS.ink);
+
+  if (state.phase === 'aim') knob(end, now);
+  else circle(end, 6, BRAND[1], { ring: '#fff', ringWidth: 2.5 });
+
+  if (state.result && state.result.t >= 1 && state.result.error >= 0.5) {
+    const mid = (state.angle + state.result.target) / 2;
+    label(`${formatDeg(state.result.error)} off`, tip(mid, len + 34), RGB.miss);
+  }
+}
+
+// Keeps the idle pulse running until the first touch of the round.
+let pulseFrame = 0;
+function pulse() {
+  if (pulseFrame || reduceMotion) return;
+  const step = (now) => {
+    pulseFrame = 0;
+    if (state.phase !== 'aim' || state.touched) return;
+    draw(now);
+    pulseFrame = requestAnimationFrame(step);
+  };
+  pulseFrame = requestAnimationFrame(step);
 }
 
 // ---------- input ----------
 
 function setAngle(a) {
   state.angle = Math.round(clampAngle(a) * 10) / 10;
-  canvas.setAttribute('aria-valuenow', String(Math.round(state.angle)));
   draw();
-}
-
-function saveCurrent() {
-  if (state.mode !== 'daily' || state.phase !== 'aim') return;
-  state.progress.current = { index: state.progress.rounds.length, angle: state.angle };
-  saveDailyProgress(GAME_ID, state.progress);
 }
 
 function pointAngle(e) {
@@ -147,6 +261,7 @@ function bindPointer() {
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
     state.dragId = e.pointerId;
+    state.touched = true;
     setAngle(pointAngle(e));
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -157,48 +272,18 @@ function bindPointer() {
   const end = (e) => {
     if (e.pointerId !== state.dragId) return;
     state.dragId = null;
-    saveCurrent();
+    draw();
   };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
   canvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
 }
 
-// Fine-adjust buttons repeat while held.
-function bindNudges() {
-  const { fine_step: step, repeat_delay_ms: delay, repeat_interval_ms: every } = state.config.controls;
-  let timer = null;
-  const stop = () => {
-    if (timer == null) return;
-    clearTimeout(timer);
-    clearInterval(timer);
-    timer = null;
-    saveCurrent();
-  };
-  for (const btn of document.querySelectorAll('[data-turn]')) {
-    const dir = Number(btn.dataset.turn);
-    const turn = () => { if (state.phase === 'aim') setAngle(state.angle + dir * step); };
-    btn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      stop();
-      turn();
-      timer = setTimeout(() => { timer = setInterval(turn, every); }, delay);
-    });
-    btn.addEventListener('click', (e) => { if (e.detail === 0) { turn(); saveCurrent(); } }); // keyboard
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(ev, stop);
-  }
-}
-
+// Enter submits. There are no keys or buttons that turn the arm: stepping a degree at a
+// time would let players count their way to the exact answer.
 function bindKeys() {
   document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const step = state.config.controls.fine_step * (e.shiftKey ? 5 : 1);
-    const dir = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 }[e.key];
-    if (dir && state.phase === 'aim') {
-      e.preventDefault();
-      setAngle(state.angle + dir * step);
-      saveCurrent();
-    } else if (e.key === 'Enter' && state.phase === 'aim' && !e.target.closest?.('button, a')) {
+    if (e.key === 'Enter' && state.phase === 'aim' && !e.target.closest?.('button, a')) {
       e.preventDefault();
       submit();
     }
@@ -209,7 +294,7 @@ function bindKeys() {
 
 function setHint(text) { $('hint').textContent = text; }
 
-function showRound(round, label, angle = round.start) {
+function showRound(round, label) {
   state.round = round;
   state.result = null;
   state.phase = 'aim';
@@ -221,7 +306,9 @@ function showRound(round, label, angle = round.start) {
   $('target').textContent = `${round.target}°`;
   $('mode-btn').textContent = state.mode === 'daily' ? 'Practice' : 'Daily';
   setHint(HINT);
-  setAngle(angle);
+  state.touched = false;
+  setAngle(round.start);
+  pulse();
 }
 
 const dailyDone = () => state.progress.rounds.length >= state.puzzle.rounds.length;
@@ -229,9 +316,7 @@ const dailyDone = () => state.progress.rounds.length >= state.puzzle.rounds.leng
 function startDailyRound() {
   state.mode = 'daily';
   const i = state.progress.rounds.length;
-  const cur = state.progress.current;
-  const angle = cur?.index === i ? cur.angle : undefined;
-  showRound(state.puzzle.rounds[i], `Angle ${i + 1} of ${state.puzzle.rounds.length}`, angle);
+  showRound(state.puzzle.rounds[i], `Angle ${i + 1} of ${state.puzzle.rounds.length}`);
 }
 
 async function startPractice() {
@@ -268,7 +353,6 @@ function submit() {
   if (state.mode === 'daily') {
     // Saved before the reveal: a refresh can't take it back.
     state.progress.rounds.push({ target, angle, error, score });
-    state.progress.current = null;
     saveDailyProgress(GAME_ID, state.progress);
     if (dailyDone()) finishDaily();
   }
@@ -374,7 +458,6 @@ async function init() {
     if (state.mode === 'daily') startPractice();
     else backToDaily();
   });
-  addEventListener('pagehide', saveCurrent);
 
   try {
     const res = await fetch(app.dataset.puzzleUrl, { cache: 'no-store' });
@@ -386,8 +469,7 @@ async function init() {
     return;
   }
   state.config = { ...DEFAULT_CONFIG, ...state.puzzle.config };
-  bindNudges();
-  state.progress = loadDailyProgress(GAME_ID, state.puzzle.puzzle, { date: state.puzzle.date, rounds: [], current: null });
+  state.progress = loadDailyProgress(GAME_ID, state.puzzle.puzzle, { date: state.puzzle.date, rounds: [] });
   $('mode-btn').disabled = false;
   if (dailyDone()) showResults();
   else startDailyRound();
