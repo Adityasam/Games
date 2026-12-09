@@ -1,5 +1,7 @@
 /* Shared chrome and the results card live in shared/static/css/game.css. */
 :root {
+  --brand: #e83e8c;
+  --brand-2: #ff7a59;
   --shape: #ffd166;
   --side-a: #ff6b6b;
   --side-b: #2ec4a0;
@@ -9,7 +11,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 2px solid var(--ink);
+  box-shadow: 0 0 0 2px var(--ink);
   background: linear-gradient(115deg, var(--side-a) 0 50%, var(--side-b) 50% 100%);
   transform: rotate(-8deg);
 }
@@ -20,10 +22,12 @@
   aspect-ratio: 1;
   border-radius: var(--radius);
   background:
-    radial-gradient(circle, var(--line) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
+    radial-gradient(circle, rgba(24, 23, 46, .1) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
     var(--card);
-  border: 2px solid var(--ink);
-  box-shadow: 0 5px 0 var(--ink);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  border: 1px solid var(--edge);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .8);
   overflow: hidden;
 }
 
@@ -45,8 +49,8 @@
 }
 
 .split {
-  font-size: 2.4rem;
-  font-weight: 800;
+  font-size: 2.6rem;
+  font-weight: 900;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.02em;
 }

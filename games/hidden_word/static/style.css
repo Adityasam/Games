@@ -1,11 +1,13 @@
 /* Shared chrome and the results card live in shared/static/css/game.css. */
 
 :root {
+  --brand: #0e9f78;
+  --brand-2: #4cbf45;
   --correct: #2ec4a0;
   --present: #ffc94d;
   --absent: #6b6b80;
-  --key: #ece5d8;
-  --tile-line: #d9d0c1;
+  --key: #ffffff;
+  --tile-line: #d9d7e8;
 }
 .contrast { --correct: #ff8a3d; --present: #6cb6ff; }
 
@@ -38,7 +40,7 @@ svg { fill: currentColor; }
 }
 .icon-btn svg { width: 22px; height: 22px; }
 .icon-btn:hover { background: var(--card); }
-body.mp-on #btn-mp { color: #fff; background: var(--ink); }
+body.mp-on #btn-mp { color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-2)); }
 
 /* ---------- Board ---------- */
 .board-wrap {
@@ -67,8 +69,8 @@ body.mp-on .board { width: min(310px, calc((100svh - 420px) * 5 / 6)); min-width
   width: 100%;
   aspect-ratio: 1;
   border: 2px solid var(--tile-line);
-  border-radius: 10px;
-  background: var(--card);
+  border-radius: 12px;
+  background: var(--card-solid);
   font-size: 1.9rem;
   line-height: 1;
   font-weight: 800;
@@ -80,8 +82,8 @@ body.mp-on .board { width: min(310px, calc((100svh - 420px) * 5 / 6)); min-width
 .tile[data-state="correct"],
 .tile[data-state="present"],
 .tile[data-state="absent"] { border-color: transparent; }
-.tile[data-state="correct"] { background: var(--correct); }
-.tile[data-state="present"] { background: var(--present); }
+.tile[data-state="correct"] { background: var(--correct); box-shadow: 0 8px 18px -10px var(--correct); }
+.tile[data-state="present"] { background: var(--present); box-shadow: 0 8px 18px -10px #e0a100; }
 .tile[data-state="absent"] { background: var(--absent); color: #fff; }
 
 .tile[data-anim="pop"] { animation: hw-pop 100ms; }
@@ -128,8 +130,8 @@ body.mp-on .board { width: min(310px, calc((100svh - 420px) * 5 / 6)); min-width
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 0 var(--tile-line);
-  transition: background-color .1s;
+  box-shadow: 0 1px 0 var(--tile-line), 0 4px 10px -6px rgba(46, 32, 110, .25);
+  transition: background-color .15s, transform .1s;
 }
 .key.wide { flex: 1.5; font-size: .75rem; }
 .key svg { width: 24px; height: 24px; }
@@ -141,7 +143,9 @@ body.mp-on .board { width: min(310px, calc((100svh - 420px) * 5 / 6)); min-width
 /* ---------- End of a word ---------- */
 .hw-end .hw-answer, .mp-results .round-answer { display: flex; justify-content: center; gap: 5px; }
 .hw-answer .tile, .mp-results .round-answer .tile { width: 44px; font-size: 1.4rem; }
-.hw-end .stats { gap: 22px; }
+.hw-end .stats { gap: 6px; }
+.hw-end .stats div { min-width: 0; flex: 1; padding: 8px 4px; }
+.hw-end .stats b { font-size: 1.4rem; }
 .dist { width: 90%; margin: 0 auto; }
 .dist-row { display: flex; align-items: center; gap: 6px; height: 22px; margin-bottom: 4px; font-size: .9rem; font-weight: 700; }
 .dist-row .n { width: 12px; color: var(--muted); }
@@ -172,8 +176,10 @@ body.mp-on .board { width: min(310px, calc((100svh - 420px) * 5 / 6)); min-width
 }
 .toast {
   margin: 6px;
-  padding: 12px 16px;
-  border-radius: 12px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  animation: pop .25s var(--ease-spring);
   background: var(--ink);
   color: #fff;
   font-weight: 800;
@@ -188,16 +194,18 @@ body.mp-on .board { width: min(310px, calc((100svh - 420px) * 5 / 6)); min-width
   width: min(480px, calc(100% - 24px));
   max-height: calc(100% - 48px);
   padding: 16px 24px 24px;
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--card-solid) 92%, transparent);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
   color: var(--ink);
-  box-shadow: 0 5px 0 var(--ink);
+  box-shadow: var(--shadow);
   overflow-y: auto;
 }
 .modal[open] { animation: slide-in 200ms; }
 @keyframes slide-in { from { transform: translateY(30px); opacity: 0; } }
-.modal::backdrop { background: rgba(34, 34, 59, .35); }
+.modal::backdrop { background: rgba(24, 23, 46, .28); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .modal:focus { outline: none; }
 .modal .close { position: absolute; right: 14px; top: 10px; font-size: 28px; line-height: 1; }
 .modal h2 { margin: 8px 0 12px; font-size: 1.3rem; }
@@ -216,12 +224,12 @@ body.mp-on .board { width: min(310px, calc((100svh - 420px) * 5 / 6)); min-width
 .setting-desc { font-size: .8rem; color: var(--muted); margin-top: 2px; }
 .switch { flex: none; width: 44px; height: 26px; padding: 3px; border-radius: 999px; background: var(--tile-line); transition: background .2s; }
 .switch span { display: block; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; }
-.switch[aria-checked="true"] { background: var(--ink); }
+.switch[aria-checked="true"] { background: linear-gradient(135deg, var(--brand), var(--brand-2)); }
 .switch[aria-checked="true"] span { transform: translateX(18px); }
 
 /* ---------- Versus ---------- */
 body.mp-on #practice-end, body.mp-on #results { display: none !important; }
-.mp-bar { width: 100%; padding: 8px 12px; margin-bottom: 4px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); font-size: .8rem; }
+.mp-bar { width: 100%; padding: 8px 12px; margin-bottom: 4px; border: 1px solid var(--edge); border-radius: 16px; background: var(--card); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); box-shadow: var(--shadow-sm); font-size: .8rem; }
 .mp-bar-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .mp-tag { color: var(--muted); }
 .mp-tag b { color: var(--ink); letter-spacing: .08em; }
@@ -240,7 +248,7 @@ body.mp-on #practice-end, body.mp-on #results { display: none !important; }
 .chip .dots i.on { background: var(--present); }
 .chip.solved .dots i.on { background: var(--ink); }
 
-.mp-countdown { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; background: rgba(34, 34, 59, .35); pointer-events: none; }
+.mp-countdown { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; background: rgba(24, 23, 46, .3); pointer-events: none; }
 .mp-countdown span { font-size: 140px; font-weight: 800; color: #fff; text-shadow: 0 6px 30px rgba(0, 0, 0, .4); animation: count .9s ease-out infinite; }
 @keyframes count { from { transform: scale(1.4); opacity: 0; } 30% { transform: scale(1); opacity: 1; } }
 

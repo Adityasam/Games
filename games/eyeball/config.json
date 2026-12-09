@@ -1,0 +1,11 @@
+{
+  "game_id": "eyeball",
+  "epoch": "2026-12-09",
+  "rounds": 5,
+  "bands": [[8, 35], [35, 65], [65, 115], [115, 145], [145, 172]],
+  "avoid": { "near": [45, 90, 135], "within": 2 },
+  "min_gap": 10,
+  "start": { "min": 5, "max": 175, "min_offset": 35 },
+  "scoring": { "points_per_degree": 4 },
+  "controls": { "fine_step": 1, "repeat_delay_ms": 350, "repeat_interval_ms": 50, "reveal_ms": 700 }
+}

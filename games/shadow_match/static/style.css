@@ -1,4 +1,5 @@
 /* Shared chrome and the results card live in shared/static/css/game.css. */
+:root { --brand: #3b6dff; --brand-2: #1fb6e8; }
 
 .logo {
   position: relative;
@@ -15,7 +16,7 @@
 }
 
 .logo::before { right: 0; top: 0; background: rgba(34, 34, 59, .35); }
-.logo::after { left: 0; bottom: 0; background: #8f7cf7; border: 2px solid var(--ink); }
+.logo::after { left: 0; bottom: 0; background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 0 0 2px var(--ink); }
 
 /* Playing view fills the screen height: stage flexes, controls stay on screen. */
 .sm-play {
@@ -31,10 +32,10 @@
   min-height: 200px;
   width: 100%;
   border-radius: var(--radius);
-  border: 2px solid var(--ink);
-  box-shadow: 0 5px 0 var(--ink);
+  border: 1px solid var(--edge);
+  box-shadow: var(--shadow);
   overflow: hidden;
-  background: var(--bg);
+  background: #eef0fa;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -77,16 +78,20 @@
 .sm-nudge {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
-  border: 2px solid var(--ink);
+  border-radius: 14px;
+  border: 1px solid var(--edge);
   background: var(--card);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  box-shadow: var(--shadow-sm);
   font-size: .95rem;
+  transition: transform .15s var(--ease-out);
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
 }
 
-.sm-nudge:active { background: var(--line); }
+.sm-nudge:active { transform: scale(.92); }
 
 .sm-lock { flex: 1; max-width: 160px; }
 
@@ -98,6 +103,7 @@
 }
 
 .sm-result { margin: 0 0 6px; font-size: 1.25rem; }
+.sm-result b { font-size: 1.6rem; font-weight: 900; background: linear-gradient(135deg, var(--brand), var(--brand-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 .sm-legend {
   display: flex;
@@ -138,7 +144,7 @@
   color: var(--muted);
 }
 
-.sm-timer.running { color: var(--ink); }
+.sm-timer.running { color: var(--brand); }
 
 /* Covers the scene until Start, so nobody plans the move off the clock. */
 .sm-ready {
@@ -152,7 +158,9 @@
   gap: 16px;
   padding: 24px;
   text-align: center;
-  background: var(--card);
+  background: color-mix(in srgb, var(--card-solid) 78%, transparent);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
 }
 
 .sm-ready-text { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.25; }

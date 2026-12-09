@@ -1,3 +1,4 @@
+import json
 import random
 from datetime import date, timedelta
 
@@ -108,3 +109,36 @@ def test_api_and_pages():
     assert client.get("/odd-one/").status_code == 200
     hub = client.get("/").data
     assert b'href="/cut-in-half/"' in hub and b'href="/odd-one/"' in hub
+
+
+# ---- sealed rounds: the answer is not readable in the API response
+
+from games.odd_one.seal import open_blob, seal_blob, seal_puzzle  # noqa: E402
+
+# Shared with tests/js/odd_one_seal.test.mjs: both languages must produce/open this exactly.
+SEAL_VECTOR = ({"i": 7, "b": {"x": 1}, "o": {"x": 2}}, 3735928559, 2, "g15NucsnaFYEs14kKPxUAWyBTyRYlJ48MS4KnMgiDg==")
+
+
+def test_seal_vector_and_round_trip():
+    secret, key, index, blob = SEAL_VECTOR
+    assert seal_blob(secret, key, index) == blob
+    assert open_blob(blob, key, index) == secret
+    p = daily_puzzle(date(2027, 1, 5))
+    sealed = seal_puzzle(p)
+    for i, (r, s) in enumerate(zip(p["rounds"], sealed["rounds"])):
+        assert set(s) == {"grid", "blob"} and s["grid"] == r["grid"]
+        assert open_blob(s["blob"], sealed["k"], i) == {"i": r["odd_index"], "b": r["base"], "o": r["odd"]}
+
+
+def test_api_hides_the_answer():
+    client = create_app().test_client()
+    for url in ("/odd-one/api/puzzle/today", "/odd-one/api/practice?type=shade"):
+        data = client.get(url).get_json()
+        text = json.dumps(data)
+        for key in ("odd_index", "base", "odd", "hex", "oklch", "radius", "rotation", "size"):
+            assert f'"{key}":' not in text, (url, key)
+        assert "#" not in text  # no colour codes
+        assert {"k", "rounds", "type"} <= set(data)
+    # A fresh key per response: the same day never looks the same twice.
+    a, b = (client.get("/odd-one/api/puzzle/today").get_json() for _ in range(2))
+    assert a["rounds"][0]["blob"] != b["rounds"][0]["blob"]

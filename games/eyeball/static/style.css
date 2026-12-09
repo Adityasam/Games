@@ -1,0 +1,80 @@
+/* Shared chrome and the results card live in shared/static/css/game.css. */
+:root {
+  --brand: #f0650f;
+  --brand-2: #f5a00b;
+  --eb-target: #2ec4a0;
+  --eb-miss: #ff6b6b;
+  --eb-arc: #ffd166;
+}
+
+/* Two arms meeting at the left: the game in one glyph. */
+.logo { width: 26px; height: 26px; color: var(--ink); }
+
+.eb-target { margin: 6px 0 0; font-size: 1.3rem; font-weight: 700; }
+.eb-target b { font-size: 2.8rem; font-weight: 900; background: linear-gradient(135deg, var(--brand), var(--brand-2)); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.hint { margin: 2px 0 10px; }
+
+.eb-stage {
+  width: min(100%, 520px, max(260px, (100svh - 330px) * 4 / 3));
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius);
+  background: var(--card-solid);
+  border: 1px solid var(--edge);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .8);
+  overflow: hidden;
+}
+
+#board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+#board:active { cursor: grabbing; }
+#board:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 70%, transparent); outline-offset: 3px; }
+
+.eb-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.eb-fine { display: flex; gap: 8px; }
+.eb-nudge {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  background: var(--card);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  box-shadow: var(--shadow-sm);
+  transition: transform .15s var(--ease-out);
+  font-size: 1.4rem;
+  font-weight: 800;
+  touch-action: manipulation;
+  user-select: none;
+}
+.eb-nudge:active { transform: scale(.92); }
+.eb-submit { min-width: 140px; }
+
+.eb-verdict {
+  margin-top: 12px;
+  text-align: center;
+  animation: pop .3s cubic-bezier(.2, 1.4, .4, 1);
+}
+.eb-verdict p { margin: 0; }
+.eb-off { font-size: 1.2rem; color: var(--muted); font-weight: 700; }
+.eb-off b { font-size: 2.4rem; font-weight: 900; color: var(--eb-miss); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.eb-detail { color: var(--muted); font-variant-numeric: tabular-nums; }
+.eb-detail b { color: var(--ink); }
+.eb-score { margin: 4px 0 12px !important; font-size: 1.1rem; }
+#quip { color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .eb-verdict { animation: none; }
+}
