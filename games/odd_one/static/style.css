@@ -1,4 +1,5 @@
 /* Shared chrome and the results card live in shared/static/css/game.css. */
+:root { --brand: #7b5cff; --brand-2: #c45cff; }
 
 .logo {
   display: grid;
@@ -10,7 +11,7 @@
 
 .logo i {
   border-radius: 4px;
-  background: var(--ink);
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
 }
 
 .logo i:nth-child(3) { background: var(--accent); transform: rotate(14deg); }
@@ -26,104 +27,25 @@
 
 .hud b { color: var(--ink); }
 
-/* 7 tiles x 40px + 6 gaps x 5px = 310px: fits a 360px screen with 16px margins. */
+/* 7 tiles x 40px + 6 gaps x 5px + 2 x 6px edge = 322px: fits a 360px screen with 16px margins. */
 .board {
   position: relative;
   width: min(100%, 480px, 62vh);
-  width: min(100%, 480px, max(310px, 100svh - 250px));
+  width: min(100%, 480px, max(322px, 100svh - 250px));
   aspect-ratio: 1;
 }
 
 .grid {
-  --n: 3;
-  --gap: 8px;
-  display: grid;
-  grid-template-columns: repeat(var(--n), 1fr);
-  gap: var(--gap);
+  display: block;
   width: 100%;
   height: 100%;
-}
-
-.grid[data-n="6"], .grid[data-n="7"] { --gap: 5px; }
-
-.tile {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  min-height: 40px;
-  padding: 0;
-  border-radius: 12px;
-  background: var(--card);
-  border: 2px solid var(--line);
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
-  transition: transform .1s ease, border-color .15s ease;
+  -webkit-touch-callout: none;
 }
 
-@media (hover: hover) {
-  .tile:hover { border-color: var(--ink); }
-}
-
-.tile:active { transform: scale(.95); }
-
-/* Same class on every tile; only the custom properties differ. */
-.shape {
-  width: calc(var(--size) * 100%);
-  aspect-ratio: 1;
-  background: var(--fill);
-  border-radius: calc(var(--radius) * 100%);
-  transform: rotate(var(--rot));
-  pointer-events: none;
-}
-
-.shape.arrow {
-  border-radius: 0;
-  clip-path: polygon(50% 0, 100% 46%, 68% 46%, 68% 100%, 32% 100%, 32% 46%, 0 46%);
-}
-
-.tile.tried { opacity: .45; }
-
-.tile.miss { animation: shake .4s ease; }
-
-@keyframes shake {
-  20% { transform: translateX(-5px) rotate(-3deg); }
-  40% { transform: translateX(5px) rotate(3deg); }
-  60% { transform: translateX(-3px); }
-  80% { transform: translateX(3px); }
-}
-
-.penalty {
-  position: absolute;
-  top: -6px;
-  right: -4px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: #d64545;
-  color: #fff;
-  font-weight: 800;
-  font-size: .85rem;
-  pointer-events: none;
-  animation: float-up .9s ease forwards;
-}
-
-@keyframes float-up {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(-18px); }
-}
-
-.tile.found {
-  border-color: var(--accent-2);
-  box-shadow: 0 0 0 4px var(--accent-2);
-  animation: pop .3s cubic-bezier(.2, 1.4, .4, 1);
-}
-
-.tile.revealed {
-  border-color: #f4a261;
-  box-shadow: 0 0 0 4px #f4a261;
-}
+.grid:focus { outline: none; } /* the focused tile gets its own ring */
 
 .overlay {
   position: absolute;
@@ -135,8 +57,10 @@
   gap: 16px;
   border-radius: var(--radius);
   background: var(--card);
-  border: 2px solid var(--ink);
-  box-shadow: 0 5px 0 var(--ink);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  border: 1px solid var(--edge);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .8);
   text-align: center;
   padding: 24px;
 }
@@ -148,7 +72,12 @@
 }
 
 .overlay-text.count {
-  font-size: 6rem;
+  font-size: 6.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   line-height: 1;
   animation: pop .35s cubic-bezier(.2, 1.4, .4, 1);
 }
@@ -162,5 +91,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tile.miss, .tile.found, .overlay-text.count, .penalty { animation: none; }
+  .overlay-text.count { animation: none; }
 }

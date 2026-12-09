@@ -2,6 +2,8 @@ import { roundScore, dailyScore, formatSeconds, ROUND_MAX } from './scoring.js';
 import { loadDailyProgress, saveDailyProgress, saveDailyResult } from 'shared/storage.js';
 import { getStreak, recordCompletion } from 'shared/streak.js';
 import { bindShareButton, renderResults, scoreEmoji } from 'shared/results.js';
+import { TileBoard } from './board.js';
+import { openRound } from './seal.js';
 
 const GAME_ID = 'odd-one';
 const TITLE = 'Odd One';
@@ -15,7 +17,7 @@ const TICK_MS = 100;
 
 const $ = (id) => document.getElementById(id);
 const app = document.querySelector('.app');
-const grid = $('grid');
+const board = new TileBoard($('grid'), { onTap: (i) => tap(i) });
 const overlay = $('overlay');
 const overlayText = $('overlay-text');
 const startBtn = $('start-btn');
@@ -28,7 +30,7 @@ const state = {
   daily: null,         // { puzzle, progress } for today
   run: null,           // { puzzle, progress, persist }
   phase: 'loading',    // loading | ready | intro | playing | between | done
-  tiles: [],
+  open: null,          // the unsealed current round: { oddIndex, base, odd }
   timer: null,
   practiceType: null,  // forced type from ?practice=<type>
   token: 0,            // cancels stale timeouts/fetches when the mode changes
@@ -57,7 +59,8 @@ function setHint(text, warn = false) {
 
 function setOverlay(html, { count = false, button = null } = {}) {
   overlay.hidden = false;
-  grid.replaceChildren(); // never keep tiles in the DOM while they're covered
+  board.clear(); // never keep tiles drawn while they're covered
+  state.open = null;
   overlayText.innerHTML = html;
   overlayText.classList.toggle('count', count);
   startBtn.hidden = !button;
@@ -145,46 +148,17 @@ async function intro(countdown) {
   showGrid();
 }
 
-function tileStyle(style) {
-  return [
-    `--fill:${style.color.hex}`,
-    `--size:${style.size}`,
-    `--radius:${style.radius}`,
-    `--rot:${style.rotation}deg`,
-  ].join(';');
-}
-
 function showGrid() {
   const run = state.run;
   const { current } = run.progress;
-  const round = run.puzzle.rounds[current.index];
-  const n = round.grid;
+  const n = run.puzzle.rounds[current.index].grid;
   state.phase = 'playing';
   setModeButton();
   setHint(HINT);
-
-  const base = tileStyle(round.base);
-  const odd = tileStyle(round.odd);
-  grid.dataset.n = n;
-  grid.style.setProperty('--n', n);
-  grid.setAttribute('aria-label', `${n} by ${n} tiles`);
-  state.tiles = Array.from({ length: n * n }, (_, i) => {
-    const tile = document.createElement('button');
-    tile.type = 'button';
-    tile.className = 'tile';
-    tile.tabIndex = i === 0 ? 0 : -1;
-    tile.setAttribute('aria-label', `Row ${Math.floor(i / n) + 1}, column ${(i % n) + 1}`);
-    tile.style.cssText = i === round.odd_index ? odd : base;
-    const shape = document.createElement('span');
-    shape.className = `shape ${round.base.shape}`;
-    shape.setAttribute('aria-hidden', 'true');
-    tile.append(shape);
-    if (current.wrong.includes(i)) tile.classList.add('tried');
-    tile.addEventListener('click', () => tap(i));
-    return tile;
-  });
+  // Unsealed only now, when the tiles appear.
+  state.open = openRound(run.puzzle, current.index);
   overlay.hidden = true;
-  grid.replaceChildren(...state.tiles);
+  board.show(n, state.open.base, state.open.odd, state.open.oddIndex, current.wrong);
 
   clearInterval(state.timer);
   tick();
@@ -207,8 +181,7 @@ function tap(i) {
   if (state.phase !== 'playing') return;
   const run = state.run;
   const { current } = run.progress;
-  const round = run.puzzle.rounds[current.index];
-  if (i === round.odd_index) {
+  if (i === state.open.oddIndex) {
     endRound(true);
     return;
   }
@@ -216,16 +189,7 @@ function tap(i) {
   current.wrong.push(i);
   save(run);
 
-  const tile = state.tiles[i];
-  tile.classList.remove('miss');
-  void tile.offsetWidth;
-  tile.classList.add('miss', 'tried');
-  const badge = document.createElement('span');
-  badge.className = 'penalty';
-  badge.textContent = '-5';
-  badge.setAttribute('aria-hidden', 'true');
-  tile.append(badge);
-  setTimeout(() => badge.remove(), 900);
+  board.markTried(i);
   setHint('Not that one. -5', true);
   tick();
 }
@@ -234,7 +198,6 @@ function endRound(found) {
   clearInterval(state.timer);
   const run = state.run;
   const { current } = run.progress;
-  const round = run.puzzle.rounds[current.index];
   const seconds = elapsed();
   const score = found ? roundScore(seconds, current.wrong.length) : 0;
   run.progress.rounds.push({
@@ -246,8 +209,7 @@ function endRound(found) {
 
   state.phase = 'between';
   setHud(seconds, score);
-  const oddTile = state.tiles[round.odd_index];
-  oddTile?.classList.add(found ? 'found' : 'revealed');
+  board.mark(state.open.oddIndex, found ? 'found' : 'revealed');
   setHint(found ? `Found it! +${score}` : 'Out of points. There it was.', !found);
 
   const token = ++state.token;
@@ -258,24 +220,6 @@ function endRound(found) {
     else practiceSummary(run);
   }, found ? FOUND_MS : REVEAL_MS);
 }
-
-// ---------- keyboard: arrow keys move between tiles ----------
-
-grid.addEventListener('keydown', (e) => {
-  const i = state.tiles.indexOf(document.activeElement);
-  if (i < 0) return;
-  const n = Number(grid.dataset.n);
-  const moves = {
-    ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n,
-    Home: -(i % n), End: n - 1 - (i % n),
-  };
-  if (!(e.key in moves)) return;
-  e.preventDefault();
-  const j = Math.min(state.tiles.length - 1, Math.max(0, i + moves[e.key]));
-  state.tiles[i].tabIndex = -1;
-  state.tiles[j].tabIndex = 0;
-  state.tiles[j].focus();
-});
 
 // ---------- practice ----------
 

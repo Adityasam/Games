@@ -17,9 +17,10 @@ export function el(tag, className, text) {
 // position (r-name first, r-score last, r-mid between); a Node is used as is.
 export function renderResults({ gameId, puzzle, title, score, rows }) {
   $('res-title').textContent = title;
-  $('res-score').textContent = score;
-  $('res-rounds').replaceChildren(...rows.map((cells) => {
+  countUp($('res-score'), score);
+  $('res-rounds').replaceChildren(...rows.map((cells, n) => {
     const li = el('li');
+    li.style.setProperty('--i', String(n));
     cells.forEach((cell, i) => {
       if (typeof cell !== 'string') { li.append(cell); return; }
       const cls = i === 0 ? 'r-name' : i === cells.length - 1 ? 'r-score' : 'r-mid';
@@ -32,6 +33,23 @@ export function renderResults({ gameId, puzzle, title, score, rows }) {
   $('res-best').textContent = streak.best;
   $('share-status').textContent = '';
   startCountdown();
+}
+
+// Numbers tick up from 0 with an ease-out, unless the user prefers less motion.
+function countUp(node, target, ms = 900) {
+  const end = Number(target);
+  if (!Number.isFinite(end) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    node.textContent = target;
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / ms);
+    node.textContent = Math.round(end * (1 - (1 - t) ** 3));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  node.textContent = '0';
+  requestAnimationFrame(step);
 }
 
 export function startCountdown() {

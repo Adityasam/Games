@@ -13,10 +13,10 @@ const LOOK_AT = new THREE.Vector3(0, 0.3, WALL_Z * 0.45);
 const FIT_RADIUS = 4.5;
 
 export const PALETTE = {
-  bg: '#fbf6ee',
-  wall: '#f1e7d8',
-  floor: '#e6d9c4',
-  cube: '#8f7cf7',
+  bg: '#eef0fa',
+  wall: '#e4e7f6',
+  floor: '#d6dbef',
+  cube: '#5b7cff',
   edge: '#22223b',
   shadow: 'rgba(34, 34, 59, 0.62)',
   target: '#ff6b6b',
@@ -58,7 +58,7 @@ export class ShadowView {
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(PALETTE.bg);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xcbbfa9, 1.6));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c0de, 1.6));
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(3, 6, 8);
     scene.add(sun);

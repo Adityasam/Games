@@ -4,6 +4,7 @@ from shared.daily import utc_today
 
 from .config import TYPES
 from .puzzle import daily_puzzle, practice_puzzle
+from .seal import seal_puzzle
 
 bp = Blueprint(
     "odd_one",
@@ -27,9 +28,9 @@ def index():
 
 @bp.get("/api/puzzle/today")
 def puzzle_today():
-    return _no_store(jsonify(daily_puzzle(utc_today())))
+    return _no_store(jsonify(seal_puzzle(daily_puzzle(utc_today()))))
 
 
 @bp.get("/api/practice")
 def practice():
-    return _no_store(jsonify(practice_puzzle(request.args.get("type"))))
+    return _no_store(jsonify(seal_puzzle(practice_puzzle(request.args.get("type")))))

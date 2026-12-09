@@ -1,0 +1,51 @@
+{% extends "shared/base.html" %}
+{% from "shared/results.html" import results_card %}
+{% from "shared/nav.html" import home_button %}
+{% block title %}Eyeball{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('shared.static', filename='css/game.css') }}">
+<link rel="stylesheet" href="{{ url_for('eyeball.static', filename='style.css') }}">
+<script type="module" src="{{ url_for('eyeball.static', filename='game.js') }}"></script>
+{% endblock %}
+{% block body %}
+<div class="app"
+     data-puzzle-url="{{ url_for('eyeball.puzzle_today') }}"
+     data-practice-url="{{ url_for('eyeball.practice') }}"
+     data-share-url="{{ url_for('eyeball.index', _external=True) }}">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      {{ home_button() }}
+      <span class="brand"><svg class="logo" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 21H24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M3 21L18 5" stroke="#ff6b6b" stroke-width="3.5" stroke-linecap="round"/><circle cx="3" cy="21" r="2.6" fill="currentColor"/></svg>Eyeball</span>
+    </div>
+    <button id="mode-btn" class="pill" type="button" disabled>Practice</button>
+  </header>
+
+  <main id="play" class="play">
+    <div class="meta"><span id="round-label">Loading…</span></div>
+    <p class="eb-target" aria-live="polite">Make <b id="target">–</b></p>
+    <p id="hint" class="hint">Drag to turn the arm. No protractor!</p>
+
+    <div id="stage" class="eb-stage">
+      <canvas id="board" tabindex="0" role="slider" aria-label="Arm angle" aria-valuemin="0" aria-valuemax="180"></canvas>
+    </div>
+
+    <div id="controls" class="eb-controls">
+      <div class="eb-fine" role="group" aria-label="Fine adjust, 1 degree per tap">
+        <button class="eb-nudge" type="button" data-turn="1" aria-label="Open the angle 1 degree">↺</button>
+        <button class="eb-nudge" type="button" data-turn="-1" aria-label="Close the angle 1 degree">↻</button>
+      </div>
+      <button id="submit-btn" class="btn btn-primary eb-submit" type="button">Submit</button>
+    </div>
+
+    <section id="verdict" class="eb-verdict" hidden aria-live="polite">
+      <p class="eb-off"><b id="off"></b> off</p>
+      <p class="eb-detail">You <b id="you"></b> · Target <b id="was"></b></p>
+      <p class="eb-score"><b id="round-score"></b> <span id="quip"></span></p>
+      <button id="next-btn" class="btn btn-primary" type="button">Next angle</button>
+    </section>
+  </main>
+
+  {{ results_card() }}
+</div>
+{% endblock %}
